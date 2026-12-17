@@ -369,6 +369,13 @@ export interface WebViewEventData extends WebViewExtEventData {
     data?: any;
 }
 
+export interface PopupNavigateEventData extends WebViewExtEventData {
+    eventName: EventNames.PopupNavigate;
+    url: string;
+    /** Set to true to prevent the popup navigation */
+    cancel: boolean;
+}
+
 export interface EnterFullscreenEventData extends WebViewExtEventData {
     eventName: EventNames.EnterFullscreen;
     url: string;
@@ -393,19 +400,119 @@ export class UnsupportedSDKError extends Error {
     }
 }
 
-@CSSType('WebView')
-export abstract class WebViewExtBase extends ContainerView {
-    //TODO: remove as it needs to be added after TS 5.7 change https://github.com/microsoft/TypeScript/pull/59860
-    [key: symbol]: (...args: any[]) => any | void;
+/**
+ * The attributes of an `<awebview>`: the JSX typings of the svelte 5 binding are built from this interface, so a
+ * property is an element attribute when it is declared here. Merged into `WebViewExtBase` below.
+ */
+export interface WebViewExtProperties {
     /**
      * ANDROID: should the webview support nested scroll. Default to true
      *
      * Note: This can break some web views like maps pinch to zoom.
      */
-    public nestedScrollView: boolean;
+    nestedScrollView: boolean;
 
-    public webConsoleEnabled: boolean;
+    /**
+     * Enable/disable the `webConsole` event
+     */
+    webConsoleEnabled: boolean;
 
+    /** Show the scroll bar indicators */
+    scrollBarIndicatorVisible: boolean;
+
+    /** Allow the page to open popups (`window.open`) */
+    supportPopups: boolean;
+
+    /**
+     * ANDROID: keep the activity night mode when the native WebView is created. Default to true
+     *
+     * Note: best effort, native defaults (e.g. text colors) can still be light. Set colors explicitly.
+     */
+    keepNightMode: boolean;
+
+    /**
+     * Gets or sets the url, local file path or HTML string.
+     */
+    src: string;
+
+    /**
+     * Auto Inject WebView JavaScript Bridge on load finished? Defaults to true.
+     */
+    autoInjectJSBridge: boolean;
+
+    /**
+     * Android: Enable/disable debug-mode
+     */
+    debugMode: boolean;
+
+    /**
+     * Android: Is the built-in zoom mechanisms being used
+     */
+    builtInZoomControls: boolean;
+
+    /**
+     * Android: displays on-screen zoom controls when using the built-in zoom mechanisms
+     */
+    displayZoomControls: boolean;
+
+    /**
+     * Android: Enable/Disabled database storage API.
+     * Note: It affects all webviews in the process.
+     */
+    databaseStorage: boolean;
+
+    /**
+     * Android: Enable/Disabled DOM Storage API. E.g localStorage
+     */
+    domStorage: boolean;
+
+    /**
+     * Android: should the webview support zoom
+     */
+    supportZoom: boolean;
+
+    /**
+     * iOS: Should the scrollView bounce? Defaults to true.
+     */
+    scrollBounce: boolean;
+
+    /**
+     * Set viewport metadata for the webview.
+     * Set to false to disable.
+     *
+     * **Note**: WkWebView defaults initial-scale=1.0.
+     */
+    viewPortSize: ViewPortValue;
+
+    cacheMode: CacheMode;
+
+    /** Custom user agent string */
+    userAgent: string;
+
+    /** Android: should the webview use the wide viewport */
+    useWideViewPort: boolean;
+
+    /** Should the page be scaled to fit the webview */
+    scalesPageToFit: boolean;
+
+    /** Can the user scroll the page */
+    isScrollEnabled: boolean;
+
+    /** Should media playback need a user gesture. Defaults to true */
+    mediaPlaybackRequiresUserAction: boolean;
+
+    /** Should media play inline instead of fullscreen */
+    allowsInlineMediaPlayback: boolean;
+
+    /** iOS: limit the navigations to the app bound domains */
+    limitsNavigationsToAppBoundDomains: boolean;
+}
+export interface WebViewExtBase extends WebViewExtProperties {}
+
+@CSSType('WebView')
+export abstract class WebViewExtBase extends ContainerView {
+    //TODO: remove as it needs to be added after TS 5.7 change https://github.com/microsoft/TypeScript/pull/59860
+    [key: symbol]: (...args: any[]) => any | void;
     public static readonly supportXLocalScheme: boolean;
 
     /**
@@ -419,17 +526,6 @@ export abstract class WebViewExtBase extends ContainerView {
      * Does this platform's WebView support promises?
      */
     public static isPromiseSupported: boolean;
-
-    public scrollBarIndicatorVisible: boolean;
-
-    public supportPopups: boolean;
-
-    /**
-     * ANDROID: keep the activity night mode when the native WebView is created. Default to true
-     *
-     * Note: best effort, native defaults (e.g. text colors) can still be light. Set colors explicitly.
-     */
-    public keepNightMode: boolean;
 
     public get interceptScheme() {
         return 'x-local';
@@ -489,61 +585,7 @@ export abstract class WebViewExtBase extends ContainerView {
 
     public readonly supportXLocalScheme: boolean;
 
-    /**
-     * Gets or sets the url, local file path or HTML string.
-     */
-    public src: string;
-
-    /**
-     * Auto Inject WebView JavaScript Bridge on load finished? Defaults to true.
-     */
     public autoInjectJSBridge = true;
-
-    /**
-     * Android: Enable/disable debug-mode
-     */
-    public debugMode: boolean;
-
-    /**
-     * Android: Is the built-in zoom mechanisms being used
-     */
-    public builtInZoomControls: boolean;
-
-    /**
-     * Android: displays on-screen zoom controls when using the built-in zoom mechanisms
-     */
-    public displayZoomControls: boolean;
-
-    /**
-     * Android: Enable/Disabled database storage API.
-     * Note: It affects all webviews in the process.
-     */
-    public databaseStorage: boolean;
-
-    /**
-     * Android: Enable/Disabled DOM Storage API. E.g localStorage
-     */
-    public domStorage: boolean;
-
-    /**
-     * Android: should the webview support zoom
-     */
-    public supportZoom: boolean;
-
-    /**
-     * iOS: Should the scrollView bounce? Defaults to true.
-     */
-    public scrollBounce: boolean;
-
-    /**
-     * Set viewport metadata for the webview.
-     * Set to false to disable.
-     *
-     * **Note**: WkWebView defaults initial-scale=1.0.
-     */
-    public viewPortSize: ViewPortValue;
-
-    public cacheMode: 'default' | 'no_cache' | 'cache_first' | 'cache_only';
 
     /**
      * List of js-files to be auto injected on load finished

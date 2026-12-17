@@ -50,8 +50,8 @@ export class AWebView extends WebViewExtBase {
     public readonly supportXLocalScheme = typeof CustomUrlSchemeHandler !== 'undefined';
 
     public viewPortSize = { initialScale: 1.0 };
-    private limitsNavigationsToAppBoundDomains = false;
-    private allowsInlineMediaPlayback = false;
+    public limitsNavigationsToAppBoundDomains = false;
+    public allowsInlineMediaPlayback = false;
     private mediaTypesRequiringUser = true;
 
     public createNativeView() {
