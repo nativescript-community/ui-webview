@@ -44,6 +44,41 @@ Vue.use(WebViewPlugin);
 ```
 This registers the element `AWebView`. Replace the <WebView> tag with <AWebView>
 
+### Svelte 5
+
+With `@nativescript-community/svelte-native` >= 5, one import registers the element and types its attributes for svelte-check:
+
+```ts
+import { register } from '@nativescript-community/ui-webview/svelte5';
+
+register(); // registers `awebview`, the plugin is only loaded when the tag is first used
+```
+
+```svelte
+<awebview src="https://example.com" debugMode={true} onloadFinished={(args) => console.log(args.url)} />
+```
+
+To use another tag name, register the element yourself and declare the tag with the exported `AWebViewAttributes` (in a `.ts` file of your app, not a `.d.ts`: importing the type loads the typings, the `declare global` only adds the tag):
+
+```ts
+import { registerNativeViewElement } from '@nativescript-community/svelte-native/dom';
+import type { AWebViewAttributes } from '@nativescript-community/ui-webview/svelte5';
+
+registerNativeViewElement('myWebView', () => require('@nativescript-community/ui-webview').AWebView);
+
+declare global {
+    namespace svelteNative.JSX {
+        interface IntrinsicElements {
+            myWebView: AWebViewAttributes;
+        }
+    }
+}
+```
+
+Tag names are case insensitive at runtime. For the types, a key with upper case letters (`myWebView`) accepts both `<myWebView>` and `<mywebview>`, a lower case key (`mywebview`) only the lower case tag.
+
+To also type `webRTC` (see `@nativescript-community/ui-webview-rtc`), add `import type {} from '@nativescript-community/ui-webview-rtc/svelte5';`.
+
 
 ## Usage
 
