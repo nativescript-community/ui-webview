@@ -3,6 +3,13 @@
 All notable changes to this project will be documented in this file.
 See [Conventional Commits](https://conventionalcommits.org) for commit guidelines.
 
+## [1.8.0](https://github.com/nativescript-community/ui-collectionview/compare/v1.7.0...v1.8.0) (2026-12-17)
+
+### Features
+
+* **svelte5:** add `register()` and export `AWebViewAttributes` from the svelte5 entry ([90776e5](https://github.com/nativescript-community/ui-collectionview/commit/90776e5f977b768e9ed1d7ade140cb704b7f9705))
+* **svelte5:** type the awebview element attributes from `WebViewExtProperties` ([6a5efca](https://github.com/nativescript-community/ui-collectionview/commit/6a5efcabf1c2fcd862b9979844eae50094885b4c))
+
 ## [1.7.0](https://github.com/nativescript-community/ui-collectionview/compare/v1.6.2...v1.7.0) (2026-11-02)
 
 ### Bug Fixes
