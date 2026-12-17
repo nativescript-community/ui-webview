@@ -1,6 +1,7 @@
-// Types of the `awebview` element for Svelte 5 (svelte-check), for @nativescript-community/svelte-native >= 5.
-// No runtime: the app registers the element itself (`registerNativeViewElement('awebview', () => AWebView)`),
-// and gets the typings with `import type {} from '@nativescript-community/ui-webview/svelte5';`.
+// The single entry of a Svelte 5 app: `register()` for the `awebview` element and its JSX typings.
+// The `reference` brings in the `svelteNative.JSX` types declared below: an `import type {}` would be dropped by the declaration emit.
+/// <reference types="@nativescript-community/svelte-native" preserve="true" />
+import { registerNativeViewElement } from '@nativescript-community/svelte-native/dom';
 import type {
     AWebView,
     EnterFullscreenEventData,
@@ -18,8 +19,14 @@ import type {
     WebPromptEventData,
     WebViewExtProperties
 } from '..';
-// brings in the `svelteNative.JSX` types declared below
-import type {} from '@nativescript-community/svelte-native';
+
+/** Register the `awebview` element. The plugin is only loaded when the tag is first used. */
+export function register() {
+    registerNativeViewElement('awebview', () => require('..').AWebView);
+}
+
+/** The attributes of the `awebview` element: use it to type the element when registered under another name. */
+export type AWebViewAttributes = svelteNative.JSX.AWebViewAttributes;
 
 // The attributes are the `WebViewExtProperties` of the plugin; only what a template writes differently is here.
 declare global {

@@ -21,3 +21,8 @@ install();
 ```
 
 then simply use the `webRTC="true"` as a webview property
+
+In Svelte 5 (svelte-check), add the `webRTC` attribute to the typed `awebview` element (and to any tag declared with `AWebViewAttributes`, see `@nativescript-community/ui-webview`) with a type only import, there is nothing to register:
+```typescript
+import type {} from '@nativescript-community/ui-webview-rtc/svelte5';
+```
